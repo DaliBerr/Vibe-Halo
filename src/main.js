@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const childProcess = require("child_process");
-const { createPlatformAdapter, linuxOzoneRelaunchArgs } = require("./platform-adapter");
+const { createPlatformAdapter, linuxOzoneRelaunchArgs, WINDOWS_LOGIN_ARGUMENT } = require("./platform-adapter");
 
 if (process.platform === "linux") {
   const relaunchArgs = linuxOzoneRelaunchArgs(process.argv, process.env);
@@ -56,6 +56,7 @@ const { SettingsWindowController } = require("./settings-window-controller");
 const { ShutdownCoordinator } = require("./shutdown-coordinator");
 const { createTrayImage } = require("./tray-icon");
 const { UpdateManager } = require("./update-manager");
+const { LOGIN_INSTALLER_FILENAME, prepareWindowsLoginInstaller } = require("./windows-login-installer");
 const { autoUpdater } = require("electron-updater");
 const appMetadata = require("../package.json");
 
@@ -549,7 +550,8 @@ function startApplication() {
     completions.show(remoteCompletion);
   }
 
-  app.on("second-instance", () => {
+  app.on("second-instance", (_event, argv) => {
+    if (process.platform === "win32" && argv.includes(WINDOWS_LOGIN_ARGUMENT)) return;
     // Launching Vibe Halo again brings the settings window to the foreground.
     if (!openSettings("general")) showSystemNotification(APP_NAME, t("notification.background"));
   });
@@ -655,18 +657,36 @@ function startApplication() {
       && process.platform === "win32"
       && process.env.VIBE_HALO_TEST !== "1"
       && appMetadata.autoUpdateEnabled === true;
+    const stagedInstaller = path.join(app.getPath("userData"), LOGIN_INSTALLER_FILENAME);
+    if (updateEnabled) fs.promises.unlink(stagedInstaller).catch(() => {});
+    if (updateEnabled && settings.get("openAtLogin")) {
+      try { platformAdapter.migrateWindowsLoginItem(app); }
+      catch { logger.warn("Could not migrate Windows login item"); }
+    }
     updateManager = new UpdateManager({
       updater: autoUpdater,
       enabled: updateEnabled,
       currentVersion: app.getVersion(),
       logger,
       beforeInstall: () => shutdownServices("update"),
+      loginUpdate: updateEnabled ? {
+        enabled: () => settings.get("installUpdatesAtLogin") && settings.get("openAtLogin"),
+        isIdle: () => !shutdownCoordinator && approvals.size === 0 && inputRequests.size === 0
+          && (inputMonitor?.status().pendingCount || 0) === 0,
+        getDownloadedVersion: () => settings.get("downloadedUpdateVersion"),
+        setDownloadedVersion: version => settings.set("downloadedUpdateVersion", version),
+        getAttemptedVersion: () => settings.get("attemptedLoginUpdateVersion"),
+        setAttemptedVersion: version => settings.set("attemptedLoginUpdateVersion", version),
+        prepare: candidate => prepareWindowsLoginInstaller({ ...candidate, stagingPath: stagedInstaller }),
+        quit: () => app.quit(),
+      } : null,
     });
     updateManager.on("changed", (snapshot, reason) => {
       rebuildTray();
-      if (reason === "downloaded") showSystemNotification(
+      if (reason === "downloaded" || reason === "login-install-failed") showSystemNotification(
         t("notification.updateReadyTitle", { appName: APP_NAME }),
-        t("notification.updateReadyContent", { version: snapshot.availableVersion || t("fallback.newVersion") })
+        t(settings.get("attemptedLoginUpdateVersion") === snapshot.availableVersion
+          ? "notification.loginUpdateRetry" : "notification.updateReadyContent", { version: snapshot.availableVersion || t("fallback.newVersion") })
       );
     });
     updateManager.on("manual-result", result => {
@@ -724,7 +744,7 @@ function startApplication() {
       else if (process.platform !== "darwin") openSettings("general");
     });
     rebuildTray();
-    updateManager.start();
+    updateManager.start({ windowsLogin: updateEnabled && process.argv.includes(WINDOWS_LOGIN_ARGUMENT) });
     if (firstRun && process.env.VIBE_HALO_TEST !== "1") openSettings("general");
     logger.info("Application ready", { version: app.getVersion(), packaged: app.isPackaged, ...platformAdapter.status() });
     const demoApproval = process.env.VIBE_HALO_TEST === "1" && process.argv.includes("--demo-approval");

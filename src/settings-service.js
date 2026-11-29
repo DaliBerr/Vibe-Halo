@@ -5,7 +5,7 @@ const { LANGUAGE_PREFERENCES, translateReason } = require("./i18n");
 const { copyValue, historyDetail, historyListState, validId, COPY_SECTIONS } = require("./history-presenter");
 const { truncateUtf8 } = require("./history-store");
 
-const GENERAL_BOOLEAN_KEYS = Object.freeze(["approvalEnabled", "inputReminderEnabled", "historyEnabled", "openAtLogin"]);
+const GENERAL_BOOLEAN_KEYS = Object.freeze(["approvalEnabled", "inputReminderEnabled", "historyEnabled", "openAtLogin", "installUpdatesAtLogin"]);
 const CLIENT_PREFERENCE_KEYS = Object.freeze(Object.keys(CLIENT_PREFERENCE_DEFAULTS));
 const SIMPLE_ACTIONS = Object.freeze([
   "rescan", "repair-all", "uninstall-all", "open-logs", "copy-diagnostics", "check-updates", "install-update",
@@ -181,6 +181,7 @@ class SettingsService {
         inputReminderEnabled: this.settings.get("inputReminderEnabled") === true,
         historyEnabled: this.settings.get("historyEnabled") === true,
         openAtLogin: this.settings.get("openAtLogin") === true,
+        installUpdatesAtLogin: this.settings.get("installUpdatesAtLogin") === true,
         language: this.settings.get("language"),
         version: this.version,
         historyCount: this.history ? this.history.snapshot().count : this.getHistoryCount(),
@@ -190,6 +191,7 @@ class SettingsService {
           status: typeof update.status === "string" ? update.status : "disabled",
           availableVersion: typeof update.availableVersion === "string" ? update.availableVersion : "",
           percent: Number.isFinite(update.percent) ? Math.round(update.percent) : null,
+          loginInstallAttempted: !!update.availableVersion && update.availableVersion === this.settings.get("attemptedLoginUpdateVersion"),
         },
       },
       summary: {
@@ -319,6 +321,9 @@ class SettingsService {
   }
 
   setGeneral(action) {
+    if (action.key === "installUpdatesAtLogin" && (this.platform !== "win32" || this.getUpdate()?.enabled !== true)) {
+      return { ok: false, error: "not-available-on-platform" };
+    }
     if (action.key === "openAtLogin") {
       if (!this.effects.setLogin(action.value)) return this.result(this.t("settings.loginFailed"), "error");
     } else if (action.key === "language") {

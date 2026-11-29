@@ -72,5 +72,9 @@ if (metadata.license !== "AGPL-3.0-only") throw new Error(`license mismatch: ${m
 if (metadata.autoUpdateEnabled !== expectAutoUpdate) {
   throw new Error(`auto-update mismatch: expected ${expectAutoUpdate}, received ${metadata.autoUpdateEnabled}`);
 }
+if (expectAutoUpdate) {
+  const loginInstaller = fs.readFileSync(path.join(resourcesDir, "vibe-halo-login-installer.exe"));
+  if (loginInstaller.subarray(0, 2).toString("ascii") !== "MZ") throw new Error("Invalid Windows login installer helper");
+}
 
 process.stdout.write(`Verified Vibe Halo ${expectedVersion} package at ${resourcesDir}\n`);

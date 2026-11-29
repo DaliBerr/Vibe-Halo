@@ -250,7 +250,7 @@
         checking: fmt("updateChecking"),
         available: fmt("updateAvailable", { version }),
         downloading: fmt("updateDownloading", { version, percent: update.percent ?? 0 }),
-        downloaded: fmt("updateDownloaded", { version }),
+        downloaded: fmt(update.loginInstallAttempted ? "loginUpdateRetry" : "updateDownloaded", { version }),
         installing: fmt("updateInstalling"),
         error: S("updateError"),
       };
@@ -308,8 +308,11 @@
       settingRow({ title: S("language"), hint: S("languageHint"), control: languages }),
     ]));
 
-    root.append(section(S("sectionAbout"), [
+    root.append(section(S("sectionUpdates"), [
       updateRow(),
+      ...(general.update.enabled ? [generalSwitch("installUpdatesAtLogin", S("installUpdatesAtLogin"), S("installUpdatesAtLoginHint"))] : []),
+    ]));
+    root.append(section(S("sectionAbout"), [
       settingRow({
         title: S("diagnostics"),
         control: el("div", { className: "row-actions" }, [

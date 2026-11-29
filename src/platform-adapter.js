@@ -4,8 +4,10 @@ const childProcess = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { APP_ID } = require("./constants");
 
 const SUPPORTED_PLATFORMS = new Set(["win32", "darwin", "linux"]);
+const WINDOWS_LOGIN_ARGUMENT = "--vibe-halo-login";
 
 function normalizePlatform(value = process.platform) {
   return SUPPORTED_PLATFORMS.has(value) ? value : "linux";
@@ -265,8 +267,19 @@ class PlatformAdapter {
       atomicWrite(target, buildDesktopEntry(executable), 0o600);
       return true;
     }
-    app.setLoginItemSettings({ openAtLogin: !!enabled, ...(this.platform === "win32" ? { path: this.executablePath } : {}) });
+    const windows = this.platform === "win32" ? { path: this.executablePath, args: [WINDOWS_LOGIN_ARGUMENT] } : {};
+    app.setLoginItemSettings({ openAtLogin: !!enabled, ...windows });
     return true;
+  }
+
+  migrateWindowsLoginItem(app) {
+    if (this.platform !== "win32" || !this.packaged) return;
+    // Electron parses the lookup path as a command line on Windows.
+    const { launchItems } = app.getLoginItemSettings({ path: `"${this.executablePath}"` });
+    if (launchItems?.some(item => item.name === APP_ID && item.scope === "user" && item.enabled && item.args.length === 0
+      && path.win32.normalize(item.path).toLowerCase() === path.win32.normalize(this.executablePath).toLowerCase())) {
+      this.setLoginItem(app, true);
+    }
   }
 
   status() {
@@ -287,6 +300,7 @@ function createPlatformAdapter(options = {}) {
 
 module.exports = {
   PlatformAdapter,
+  WINDOWS_LOGIN_ARGUMENT,
   atomicWrite,
   buildDesktopEntry,
   buildPosixRunner,

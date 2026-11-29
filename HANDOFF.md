@@ -1,8 +1,39 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-11-18 (0.7.1 published with notification expiry and conversation-aware withdrawal)
+Updated: 2026-11-30 (Windows sign-in updates implemented)
 Current version: `0.7.1` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
+
+## 2026-11-30 — Install downloaded Windows updates at sign-in
+
+Official Windows builds now default to installing previously downloaded updates
+when the app starts at sign-in. The switch is in General → App updates. The app
+adds its sign-in argument to enabled startup entries that it owns. Electron's
+Windows lookup needs a quoted executable path to read entries with spaces.
+
+The first scheduled check matches the cached release against GitHub metadata.
+An update downloaded during this launch waits until the next sign-in. A pending
+approval or input request defers installation. The Windows helper runs from a
+staged copy outside the installation folder. It confirms the handoff before the
+app closes its services, then checks the cached SHA-512 and starts NSIS after
+the app exits. It opens Vibe Halo again after the installer returns. An already
+attempted version stays available for manual installation.
+
+The published Windows version remains 0.7.1. Sign-in installation is enabled by
+default after installing the first Windows stable release with this change.
+
+303 Node tests passed with one existing platform skip. A stable-configured
+Windows package passed `verify:package --expect-auto-update`, including the
+compiled helper. A read-only probe identified the enabled entry under Program
+Files, and tests cover migration without re-enabling disabled entries.
+
+An isolated Windows NSIS fixture with its own product ID downloaded 1.0.1 from
+a loopback update feed, started 1.0.0 with the Windows sign-in argument, then
+installed and relaunched 1.0.1. Ordinary launch and pending requests deferred
+installation. A deliberately modified installer was rejected after handoff,
+reopening 1.0.0, and the next sign-in suppressed automatic retry. Evidence is in
+`.smoke/windows-login-qa/verified.json`. Windows account sign-out/sign-in and
+administrator elevation still need acceptance on a release installation.
 
 ## 2026-11-18 — Notification lifetime and conversation continuation (0.7.1)
 

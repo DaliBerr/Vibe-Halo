@@ -135,3 +135,115 @@ test("update value cleaners keep renderer-independent state bounded", () => {
   assert.equal(errorCode({ code: "ERR_UPDATER_42" }), "ERR_UPDATER_42");
   assert.equal(errorCode({ code: "https://example.invalid/token" }), "update-failed");
 });
+
+function loginFixture(options = {}) {
+  const fake = new FakeUpdater();
+  const timers = timerOptions();
+  const state = { downloaded: options.cachedVersion ?? "0.7.2", attempted: options.attempted ?? "", idle: true };
+  const trace = [];
+  const update = { version: "0.7.2", downloadedFile: "C:\\cache\\update.exe", files: [{ sha512: Buffer.alloc(64, 6).toString("base64") }] };
+  const manager = new UpdateManager({
+    updater: fake, enabled: true, currentVersion: "0.7.1",
+    now: () => state.now ?? 1000,
+    stat: () => ({ isFile: () => true, mtimeMs: options.fresh ? 1001 : 999, birthtimeMs: 999 }),
+    beforeInstall: async () => trace.push("shutdown"),
+    loginUpdate: {
+      enabled: () => options.optedOut !== true,
+      isIdle: () => state.idle,
+      getDownloadedVersion: () => state.downloaded,
+      setDownloadedVersion: version => { state.downloaded = version; },
+      getAttemptedVersion: () => state.attempted,
+      setAttemptedVersion: version => { state.attempted = version; },
+      async prepare(candidate) {
+        trace.push(["prepare", candidate]);
+        if (options.prepareFails) throw new Error("helper failed");
+        return {
+          async arm() { trace.push("armed"); options.afterArm?.(state); },
+          cancel: () => trace.push("cancel"),
+          detach: () => trace.push("detach"),
+        };
+      },
+      quit: () => trace.push("quit"),
+    },
+    ...timers.options,
+  });
+  fake.check = async () => {
+    if (options.offline) throw new Error("offline");
+    fake.emit("update-available", update);
+    if (options.redownload) fake.emit("download-progress", { percent: 50 });
+    fake.emit("update-downloaded", update);
+  };
+  return { manager, fake, timers, state, trace };
+}
+
+test("Windows sign-in installs only the previous verified download after closing services", async () => {
+  const { manager, timers, state, trace, fake } = loginFixture();
+  manager.start({ windowsLogin: true });
+  await timers.state.timeout();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(trace, [["prepare", { installer: "C:\\cache\\update.exe", sha512: "06".repeat(64) }], "armed", "shutdown", "detach", "quit"]);
+  assert.equal(state.attempted, "0.7.2");
+  assert.equal(fake.quitArgs, null);
+});
+
+test("manual launch, opt-out, newly downloaded files, expired startup window and offline stay running", async () => {
+  const cases = [
+    { login: false }, { optedOut: true }, { cachedVersion: "" }, { fresh: true },
+    { redownload: true }, { offline: true }, { late: true }, { busy: true },
+  ];
+  for (const scenario of cases) {
+    const { manager, timers, state, trace } = loginFixture(scenario);
+    manager.start({ windowsLogin: scenario.login !== false });
+    if (scenario.late) state.now = 100_000;
+    if (scenario.busy) state.idle = false;
+    await timers.state.timeout();
+    assert.deepEqual(trace, [], JSON.stringify(scenario));
+    assert.equal(state.attempted, "");
+    assert.equal(manager.snapshot().status, scenario.offline ? "error" : "downloaded");
+  }
+});
+
+test("an approval arriving before shutdown cancels installation and preserves the next-login attempt", async () => {
+  const { manager, timers, state, trace } = loginFixture({ afterArm: state => { state.idle = false; } });
+  manager.start({ windowsLogin: true });
+  await timers.state.timeout();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(trace.slice(1), ["armed", "cancel"]);
+  assert.equal(state.attempted, "");
+  assert.equal(manager.snapshot().status, "downloaded");
+});
+
+test("installer launch failure remembers the version and leaves manual installation available", async () => {
+  const first = loginFixture({ prepareFails: true });
+  first.manager.start({ windowsLogin: true });
+  await first.timers.state.timeout();
+  assert.equal(first.manager.snapshot().status, "downloaded");
+  assert.equal(first.state.attempted, "0.7.2");
+  assert.equal(first.trace.length, 1);
+  const next = loginFixture({ attempted: first.state.attempted });
+  next.manager.start({ windowsLogin: true });
+  await next.timers.state.timeout();
+  assert.deepEqual(next.trace, []);
+  assert.equal(await next.manager.install(), true);
+  assert.deepEqual(next.fake.quitArgs, [true, true]);
+});
+
+test("Windows installer acknowledges the handoff while Vibe Halo is still running", { skip: process.platform !== "win32" }, async () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { prepareWindowsLoginInstaller } = require("../src/windows-login-installer");
+  const { compileWindowsLoginInstaller } = require("../scripts/build-windows-login-installer");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vibe-halo-login-test-"));
+  const helperPath = path.join(root, "helper.exe");
+  let helper;
+  try {
+    compileWindowsLoginInstaller(helperPath);
+    helper = await prepareWindowsLoginInstaller({ installer: path.join(root, "nonexistent-test-installer.exe"),
+      sha512: "00".repeat(64), helperPath, stagingPath: path.join(root, "staged.exe") });
+    await helper.arm();
+  } finally {
+    await helper?.cancel();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

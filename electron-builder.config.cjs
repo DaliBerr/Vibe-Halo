@@ -16,6 +16,7 @@ module.exports = {
   appId: "com.vibe.halo",
   productName: "Vibe Halo",
   asar: true,
+  ...(autoUpdateEnabled ? { afterPack: path.join(__dirname, "scripts", "build-windows-login-installer.js") } : {}),
   asarUnpack: ["hooks/**/*"],
   files: [
     "src/**/*",

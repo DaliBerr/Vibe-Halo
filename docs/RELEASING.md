@@ -13,7 +13,7 @@ Only `.github/workflows/release.yml` runs automatically, when a `v<version>` tag
 Leave `VIBE_HALO_SIGNPATH_ENABLED` absent or set it to `0`. A `v<version>` tag on `main` triggers the stable workflow, which:
 
 1. Validates that the tag matches `package.json` and points to a commit on `main`.
-2. Sets `VIBE_HALO_AUTO_UPDATE=1`, builds the unpacked app, and writes an `app-update.yml` for the public GitHub `latest` channel without `publisherName`.
+2. Sets `VIBE_HALO_AUTO_UPDATE=1`, builds the unpacked app and Windows sign-in installer helper, and writes an `app-update.yml` for the public GitHub `latest` channel without `publisherName`.
 3. Builds the final unsigned NSIS installer and regenerates its blockmap, `latest.yml`, and `SHA256SUMS.txt` from the final bytes.
 4. Verifies the packaged updater gate and configuration, performs a silent install/uninstall smoke test, and publishes a non-draft, non-prerelease Latest Release.
 

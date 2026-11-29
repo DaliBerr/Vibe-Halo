@@ -50,6 +50,7 @@ function serviceFixture(options = {}) {
     platform: "win32",
     version: "1.2.3",
     history: options.history,
+    getUpdate: options.getUpdate,
     companion: options.companion,
     effects: {
       onClientChanged: (id, change) => effects.changed.push([id, change]),
@@ -94,6 +95,19 @@ test("only Codex, Claude Code and DSH default on; existing installs migrate as e
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("login update defaults on for stable Windows and keeps the user's off choice", async () => {
+  const fixture = serviceFixture({ getUpdate: () => ({ enabled: true, status: "downloaded", availableVersion: "0.7.2" }) });
+  const local = serviceFixture();
+  try {
+    assert.equal(fixture.service.state().general.installUpdatesAtLogin, true);
+    assert.equal((await fixture.service.perform({ type: "general", key: "installUpdatesAtLogin", value: false })).ok, true);
+    assert.equal(new SettingsStore(fixture.settings.filePath).get("installUpdatesAtLogin"), false);
+    fixture.settings.set("attemptedLoginUpdateVersion", "0.7.2");
+    assert.equal(fixture.service.state().general.update.loginInstallAttempted, true);
+    assert.equal((await local.service.perform({ type: "general", key: "installUpdatesAtLogin", value: false })).ok, false);
+  } finally { fixture.cleanup(); local.cleanup(); }
 });
 
 test("sidebar visibility defaults to the default and enabled clients and persists", () => {

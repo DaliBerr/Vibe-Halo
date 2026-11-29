@@ -8,6 +8,9 @@ const DEFAULTS = Object.freeze({
   inputReminderEnabled: true,
   integrationInstalled: true,
   openAtLogin: true,
+  installUpdatesAtLogin: true,
+  downloadedUpdateVersion: "",
+  attemptedLoginUpdateVersion: "",
   initialized: false,
   language: "system",
   historyEnabled: true,
@@ -16,6 +19,8 @@ const DEFAULTS = Object.freeze({
 });
 
 const LANGUAGE_VALUES = Object.freeze(["system", "en-US", "zh-CN"]);
+const UPDATE_VERSION_KEYS = new Set(["downloadedUpdateVersion", "attemptedLoginUpdateVersion"]);
+const STABLE_UPDATE_VERSION = /^(?:\d{1,9}\.){2}\d{1,9}$/;
 const CLIENT_PREFERENCE_DEFAULTS = Object.freeze({
   approvals: true,
   questions: true,
@@ -83,6 +88,7 @@ class SettingsStore {
       for (const key of Object.keys(DEFAULTS)) {
         if (typeof DEFAULTS[key] === "boolean" && typeof raw[key] === "boolean") this.value[key] = raw[key];
         else if (key === "language" && LANGUAGE_VALUES.includes(raw[key])) this.value[key] = raw[key];
+        else if (UPDATE_VERSION_KEYS.has(key) && typeof raw[key] === "string" && STABLE_UPDATE_VERSION.test(raw[key])) this.value[key] = raw[key];
         else if (key === "historyStorageVersion" && Number.isInteger(raw[key]) && raw[key] >= 1) this.value[key] = raw[key];
       }
       this.integrationStates = cleanIntegrationState(raw.integrations);
@@ -105,6 +111,7 @@ class SettingsStore {
     if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key)) return false;
     if (typeof DEFAULTS[key] === "boolean" && typeof value !== "boolean") return false;
     if (key === "language" && !LANGUAGE_VALUES.includes(value)) return false;
+    if (UPDATE_VERSION_KEYS.has(key) && (typeof value !== "string" || (value !== "" && !STABLE_UPDATE_VERSION.test(value)))) return false;
     if (key === "historyStorageVersion" && (!Number.isInteger(value) || value < 1)) return false;
     this.value[key] = value;
     this.save();

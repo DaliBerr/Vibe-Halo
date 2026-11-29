@@ -47,8 +47,9 @@
 
 - Automatic updates are enabled only in official Windows stable builds. The default stable channel is unsigned and uses GitHub Releases plus SHA-512 integrity metadata; macOS and Linux updates remain disabled.
 - Official Windows stable builds check and download stable releases from GitHub Releases in the background.
-- Installation always requires an explicit “Restart and update” action from the tray; a normal quit does not install an update.
-- Before updating, the local server is stopped and pending approvals/questions are returned to their native client flows.
+- **General → App updates → Install updates at Windows sign-in** is on by default. With Launch at login enabled, Vibe Halo verifies the previously downloaded update and installs it when you sign in. Pending approvals and questions defer installation until the next sign-in.
+- Choose **Restart and update** when you want to install immediately. If a sign-in installation fails, the app reopens and offers the same version for manual installation.
+- Before installing, Vibe Halo closes its local services. Requests that reach the client during the restart use its original flow.
 - Source and local builds deliberately keep automatic updates disabled.
 
 ## Client support

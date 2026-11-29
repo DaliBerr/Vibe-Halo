@@ -12,6 +12,7 @@ const {
   buildDesktopEntry,
   buildPosixRunner,
   createPlatformAdapter,
+  WINDOWS_LOGIN_ARGUMENT,
   linuxOzoneRelaunchArgs,
   packageKind,
   posixQuote,
@@ -19,6 +20,30 @@ const {
 } = require("../src/platform-adapter");
 
 const roots = [];
+test("Windows upgrades the enabled Vibe Halo login entry and keeps disabled or unrelated entries alone", () => {
+  const executablePath = "C:\\Program Files\\Vibe Halo\\Vibe Halo.exe";
+  const adapter = createPlatformAdapter({ platform: "win32", packaged: true, executablePath });
+  const legacy = { name: "com.vibe.halo", path: executablePath, args: [], scope: "user", enabled: true };
+  const writes = [];
+  let loginItem = legacy;
+  const app = {
+    getLoginItemSettings(options) {
+      assert.equal(options.path, `"${executablePath}"`);
+      return { launchItems: [loginItem] };
+    },
+    setLoginItemSettings: settings => writes.push(settings),
+  };
+  for (const changes of [{ enabled: false }, { scope: "machine" }, { name: "other" }, { args: [WINDOWS_LOGIN_ARGUMENT] }, { path: "C:\\other.exe" }]) {
+    loginItem = { ...legacy, ...changes };
+    adapter.migrateWindowsLoginItem(app);
+  }
+  assert.deepEqual(writes, []);
+  loginItem = legacy;
+  adapter.migrateWindowsLoginItem(app);
+  adapter.setLoginItem(app, false);
+  assert.deepEqual(writes, [true, false].map(openAtLogin => ({ openAtLogin, path: executablePath, args: [WINDOWS_LOGIN_ARGUMENT] })));
+});
+
 test("Windows executable detection handles quoted PATH, PATHEXT and case without spawning processes", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vibe-halo-path-"));
   roots.push(root);
