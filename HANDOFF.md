@@ -1,7 +1,7 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-11-30 (Windows 0.7.2 release preparation)
-Current source version: `0.7.2` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
+Updated: 2026-11-30 (Windows 0.7.2 published)
+Current version: `0.7.2` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
 
 ## 2026-11-30 — Install downloaded Windows updates at sign-in
@@ -22,6 +22,17 @@ attempted version stays available for manual installation.
 Windows 0.7.2 is the first release to include sign-in installation. Windows 0.7.1
 users can choose **Restart and update** in the tray once the download completes.
 After installing 0.7.2, sign-in installation is enabled by default.
+
+GitHub published [Windows 0.7.2](https://github.com/DaliBerr/Vibe-Halo/releases/tag/v0.7.2)
+from `ac345380db85a738a015d70b0e9ce10b518dbf7f`. The [stable release workflow](https://github.com/DaliBerr/Vibe-Halo/actions/runs/46377248841)
+passed the NSIS installation and uninstallation checks. The installed 0.7.1
+updater detected 0.7.2 on the public feed in an isolated read-only probe. All
+six public assets matched the release digests, and the installer SHA-512 matched
+`latest.yml`. The 103,371,012-byte installer SHA-256 is
+`c7202bf99ba6b8a0cb3ad7ad2922d1bca9db47fe9725c27b8bf2c17b2bf01d02`.
+Android release discovery still finds 0.7.1 (versionCode 12), and the existing
+0.7.1 release assets matched their original IDs and digests. The public checks
+are recorded in `.smoke/public-072/verification.json`.
 
 303 Node tests passed with one existing platform skip. A stable-configured
 Windows package passed `verify:package --expect-auto-update`, including the
