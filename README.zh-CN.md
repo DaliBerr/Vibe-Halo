@@ -6,7 +6,7 @@
 批准工具调用、回答提问、得知任务完成——都不用切换窗口。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.7.1-6d7cff" alt="版本 0.7.1">
+  <img src="https://img.shields.io/badge/version-0.7.2-6d7cff" alt="Windows 版本 0.7.2">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4" alt="Windows 10/11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" alt="AGPL-3.0-only"></a>
 </p>

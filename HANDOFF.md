@@ -1,7 +1,7 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-11-30 (Windows sign-in updates implemented)
-Current version: `0.7.1` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
+Updated: 2026-11-30 (Windows 0.7.2 release preparation)
+Current source version: `0.7.2` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
 
 ## 2026-11-30 — Install downloaded Windows updates at sign-in
@@ -19,8 +19,9 @@ app closes its services, then checks the cached SHA-512 and starts NSIS after
 the app exits. It opens Vibe Halo again after the installer returns. An already
 attempted version stays available for manual installation.
 
-The published Windows version remains 0.7.1. Sign-in installation is enabled by
-default after installing the first Windows stable release with this change.
+Windows 0.7.2 is the first release to include sign-in installation. Windows 0.7.1
+users can choose **Restart and update** in the tray once the download completes.
+After installing 0.7.2, sign-in installation is enabled by default.
 
 303 Node tests passed with one existing platform skip. A stable-configured
 Windows package passed `verify:package --expect-auto-update`, including the
