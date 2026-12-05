@@ -6,7 +6,7 @@
 批准工具调用、回答提问、得知任务完成——都不用切换窗口。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.7.2-6d7cff" alt="Windows 版本 0.7.2">
+  <img src="https://img.shields.io/badge/version-0.7.3-6d7cff" alt="Windows 版本 0.7.3">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4" alt="Windows 10/11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" alt="AGPL-3.0-only"></a>
 </p>
@@ -39,6 +39,8 @@
 2. **Codex**、**Claude Code** 和 **DeepSeek Harness** 默认开启。其他检测到的客户端可在“通用 → 侧边栏中的客户端”中显示，再到它自己的页面开启。
 3. Codex 会要求你信任新的 Hook：在 Codex 中运行 `/hooks` 并批准 Vibe Halo 的条目（Codex 页面提供“复制 /hooks”按钮）。
 4. 可选：在设置中打开“手机伴侣”配对 Android 手机，确认前请核对两端显示的指纹。
+
+Codex 本轮完成或被中断时，桌面灵动岛会收起这一轮的提问提醒，即使还有题目没答完。
 
 ## 支持的客户端
 

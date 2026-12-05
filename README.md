@@ -6,7 +6,7 @@
 Approve tool calls, answer questions and see when a task finishes — without switching windows.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.7.2-6d7cff" alt="Windows version 0.7.2">
+  <img src="https://img.shields.io/badge/version-0.7.3-6d7cff" alt="Windows version 0.7.3">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4" alt="Windows 10/11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" alt="AGPL-3.0-only"></a>
 </p>
@@ -39,6 +39,8 @@ The installer is not publisher-signed, so Windows may show an unknown-publisher 
 2. **Codex**, **Claude Code** and **DeepSeek Harness** are on by default. Other detected clients can be shown under **General → Clients in the sidebar**, then turned on from their own page.
 3. Codex asks you to trust new hooks: run `/hooks` in Codex and approve the Vibe Halo entries (the Codex page offers **Copy /hooks**).
 4. Optional: open **Mobile companion** in Settings to pair an Android phone. Compare the fingerprint on both devices before confirming.
+
+Codex question reminders leave the desktop island when their turn finishes or is interrupted, even if some questions are still unanswered.
 
 ## Supported clients
 

@@ -21,7 +21,7 @@ function outcomeKey(record) {
   if (record.reason === "timeout" || record.reason === "expired") return "outcomeTimeout";
   if (record.reason === "all-waiters-disconnected" || record.reason === "disconnected") return "outcomeDisconnected";
   if (record.reason === "dismissed") return "outcomeDismissed";
-  if (["user-closed", "window-close", "shutdown", "cleared", "disabled"].includes(record.reason)) return "outcomeClosed";
+  if (["user-closed", "window-close", "shutdown", "cleared", "disabled", "turn-ended"].includes(record.reason)) return "outcomeClosed";
   if (record.outcome === "allow" || record.outcome === "always") return "outcomeAllow";
   if (record.outcome === "deny") return "outcomeDeny";
   if (record.outcome === "submit" || record.outcome === "answered") return "outcomeSubmit";

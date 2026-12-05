@@ -510,11 +510,12 @@ function startApplication() {
     // Clients are opt-in: events from a client that is off are ignored (the hook already got its fail-open reply).
     if (!clientAllows(agentId)) return;
     rememberAgentOrigin({ ...data, agentId, sessionId });
-    // Async Codex questions can remain unanswered across prompts and turn completion.
-    // Read replies before taking the preservation snapshot (the hook may win the poll).
+    const completion = data.event === "Stop" ? completionFromStop(data, descriptor, sessionId) : null;
+    if (data.event === "Stop" && !completion) return;
+    // The phone follows native async replies. The island follows the originating turn.
     const preserveInputKeys = new Set();
     if (agentId === "codex" && ["UserPromptSubmit", "Stop"].includes(data.event) && inputMonitor) {
-      inputMonitor.scanNow(true);
+      inputMonitor.scanNow(true, completion ? { sessionId, turnId: data.turn_id } : null);
       for (const key of inputMonitor.pendingAsyncRequestKeys(sessionId)) preserveInputKeys.add(key);
     }
     if (data.event === "UserPromptSubmit") {
@@ -539,15 +540,13 @@ function startApplication() {
       });
       return;
     }
-    if (data.event !== "Stop") return;
-    const remoteCompletion = completionFromStop(data, descriptor, sessionId);
-    if (!remoteCompletion) return;
+    if (!completion) return;
     remote?.resolveSessionReminders(agentId, sessionId, preserveInputKeys);
-    inputRequests.clearSession(sessionId, "session-stopped", agentId, preserveInputKeys);
+    if (agentId !== "codex") inputRequests.clearSession(sessionId, "session-stopped", agentId);
     if (!clientAllows(agentId, "completions")) return;
-    remote?.recordReminder(remoteCompletion, remoteCompletion.completionKind === "plan" ? "plan" : "completion");
+    remote?.recordReminder(completion, completion.completionKind === "plan" ? "plan" : "completion");
     if (approvals.size > 0 || inputRequests.size > 0) return;
-    completions.show(remoteCompletion);
+    completions.show(completion);
   }
 
   app.on("second-instance", (_event, argv) => {
@@ -622,7 +621,7 @@ function startApplication() {
       logger,
       onRemoteRequested: request => {
         if (!clientAllows("codex", "reminders")) return;
-        remote?.recordReminder({ ...request, agentId: "codex" }, "input");
+        return remote?.recordReminder({ ...request, agentId: "codex" }, "input");
       },
       onRequested: request => {
         if (!settings.get("inputReminderEnabled") || !clientAllows("codex", "reminders")) return false;
@@ -636,6 +635,9 @@ function startApplication() {
           pidChain: origin?.pidChain || [],
         }).entry;
       },
+      onDesktopTurnEnded: request => inputRequests.resolve(request.requestKey, {
+        answers: request.answers, answerAvailable: Object.keys(request.answers).length > 0,
+      }, "turn-ended"),
       onResolved: request => {
         remote?.resolveReminder(request.requestKey, request.reason);
         return inputRequests.resolve(request.requestKey, { answers: request.answers, answerAvailable: request.answerAvailable }, request.reason);

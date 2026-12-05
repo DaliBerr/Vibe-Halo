@@ -1,8 +1,25 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-11-30 (Windows 0.7.2 published)
-Current version: `0.7.2` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
+Updated: 2026-12-05 (Windows 0.7.3)
+Current version: `0.7.3` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
+
+## 2026-12-05 — Desktop Codex question reminders follow their turn
+
+The desktop monitor associates questions with the turn ID in the rollout.
+A matching Stop hook, task completion or turn interruption closes that turn's
+desktop reminders. History records the closure and any answers already received.
+An early Stop also covers questions flushed to the log later. Hooks without a
+turn ID rely on the ordered rollout termination record. The phone companion
+continues tracking native async replies after the desktop reminder closes.
+
+Local release checks passed on Windows: 305 desktop tests passed, one platform
+test was skipped, and all six protocol tests passed. The NSIS build and packaged
+updater verification passed. An isolated 0.7.3 packaged process displayed a
+partially answered question, received a Stop through its shipped hook, showed
+the completion notice, and then hid its native window. A delayed completion
+left the next turn's question visible until that turn was interrupted. The
+test used synthetic Codex records and an isolated profile.
 
 ## 2026-11-30 — Install downloaded Windows updates at sign-in
 

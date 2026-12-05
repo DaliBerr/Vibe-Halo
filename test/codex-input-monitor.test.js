@@ -216,8 +216,11 @@ function asyncReply(callId, index, answer, role = "user") {
     text: `<send_user_message_question_reply>\n${JSON.stringify([{ questionItemId: JSON.stringify(["request_user_input_async", callId, index]), question: "Display text is not an identity", answer }])}\n</send_user_message_question_reply>` }] });
 }
 
-test("async acknowledgements keep questions pending across work and turns until every exact reply arrives", () => {
+test("turn completion ends the desktop reminder while late exact replies still resolve the phone reminder", () => {
   const { root, filePath, monitor, requested, resolved } = fixture();
+  const closed = [];
+  monitor.onRemoteRequested = () => true;
+  monitor.onDesktopTurnEnded = request => closed.push(request.requestKey);
   try {
     fs.writeFileSync(filePath, record("session_meta", { id: "thread-async" })
       + asyncCall("async-1", [{ title: "选择输出格式？", options: ["PDF", "Word"] }, { title: "报告面向谁？" }])
@@ -234,6 +237,8 @@ test("async acknowledgements keep questions pending across work and turns until 
       + record("turn_context", { collaboration_mode: { mode: "plan" } })
       + asyncReply("async-1", 1, "工程师"));
     monitor.scanNow();
+    assert.deepEqual(closed, [requested[0].requestKey]);
+    assert.equal(monitor.status().visiblePendingCount, 0);
     assert.equal(resolved.length, 0);
     assert.equal(monitor.status().pendingCount, 1);
     // Duplicate partial replies and polling must not finish or re-notify the request.
@@ -249,6 +254,63 @@ test("async acknowledgements keep questions pending across work and turns until 
     assert.equal(resolved[0].answerAvailable, true);
     assert.equal(monitor.pendingAsyncRequestKeys("codex:thread-async").size, 0);
   } finally { monitor.stop(); fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("a Stop closes only its turn's desktop reminders and preserves submitted partial answers", t => {
+  const { root, filePath, monitor } = fixture();
+  t.after(() => { monitor.stop(); fs.rmSync(root, { recursive: true, force: true }); });
+  const { InputRequestStore } = require("../src/input-request-store");
+  const { buildBody } = require("../hooks/vibe-halo-hook");
+  const { outcomeKey } = require("../src/history-presenter");
+  const { inputHistoryRecord } = require("../src/history-events");
+  const store = new InputRequestStore();
+  t.after(() => store.clear());
+  const history = [];
+  store.on("finalized", event => history.push(inputHistoryRecord(event)));
+  monitor.onRequested = request => !!store.enqueue(request).entry;
+  monitor.onDesktopTurnEnded = request => store.resolve(request.requestKey, {
+    answers: request.answers, answerAvailable: Object.keys(request.answers).length > 0,
+  }, "turn-ended");
+  fs.writeFileSync(filePath, record("session_meta", { id: "A" })
+    + record("turn_context", { turn_id: "one" })
+    + asyncCall("shared", [{ title: "First?" }, { title: "Second?" }])
+    + asyncReply("shared", 0, "A") + asyncCall("another")
+    + record("event_msg", { type: "task_started", turn_id: "two" })
+    + asyncCall("new-turn"));
+  const otherFile = path.join(path.dirname(filePath), "rollout-B.jsonl");
+  fs.writeFileSync(otherFile, record("session_meta", { id: "B" })
+    + record("turn_context", { turn_id: "one" }) + asyncCall("shared"));
+  monitor.scanNow(true);
+  assert.equal(store.size, 4);
+  const stop = buildBody({ hook_event_name: "Stop", session_id: "A", turn_id: "one" });
+  monitor.scanNow(true, { sessionId: stop.session_id, turnId: stop.turn_id });
+  assert.equal(store.size, 2);
+  assert.deepEqual(history.map(entry => entry.reason), ["turn-ended", "turn-ended"]);
+  assert.deepEqual(history[0].answers, { question_1: "A" });
+  assert.equal(outcomeKey(history[0]), "outcomeClosed");
+  fs.appendFileSync(filePath, record("event_msg", { type: "task_complete", turn_id: "one" }));
+  monitor.scanNow();
+  monitor.replayPending();
+  assert.equal(history.length, 2);
+  assert.equal(monitor.status().visiblePendingCount, 2);
+  fs.appendFileSync(filePath, record("event_msg", { type: "turn_aborted", turn_id: "two" }));
+  monitor.scanNow();
+  assert.equal(store.size, 1);
+  assert.equal(store.current.sessionId, "codex:B");
+});
+
+test("early Stop and completed rollout recovery cannot replay a stale desktop reminder", t => {
+  const { root, filePath, monitor, requested } = fixture();
+  t.after(() => { monitor.stop(); fs.rmSync(root, { recursive: true, force: true }); });
+  monitor.scanNow(true, { sessionId: "codex:A", turnId: "one" });
+  fs.writeFileSync(filePath, record("session_meta", { id: "A" })
+    + record("turn_context", { turn_id: "one" }) + asyncCall("early-stop")
+    + record("turn_context", { turn_id: "two" }) + asyncCall("recovery")
+    + record("event_msg", { type: "task_complete", turn_id: "two" })
+    + record("turn_context", { turn_id: "three" }) + asyncCall("current"));
+  monitor.scanNow(true, { sessionId: "codex:A", turnId: "" });
+  monitor.replayPending();
+  assert.deepEqual(requested.map(item => item.callId), ["current"]);
 });
 
 test("async replies ignore wrong roles, files, calls, indexes, malformed wrappers and empty answers", () => {

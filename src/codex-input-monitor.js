@@ -118,10 +118,12 @@ class CodexInputMonitor {
     this.now = options.now || Date.now;
     this.onRequested = options.onRequested || (() => true);
     this.onRemoteRequested = options.onRemoteRequested || (() => false);
+    this.onDesktopTurnEnded = options.onDesktopTurnEnded || (() => {});
     this.onResolved = options.onResolved || (() => {});
     this.logger = options.logger || { info() {}, warn() {}, error() {} };
     this.files = new Map();
     this.pending = new Map();
+    this.stoppedHookTurns = new Map();
     this.running = false;
     this.interval = null;
     this.watcher = null;
@@ -153,6 +155,7 @@ class CodexInputMonitor {
     this.watcher = null;
     this.files.clear();
     this.pending.clear();
+    this.stoppedHookTurns.clear();
     this.logger.info("Codex input reminder monitor stopped");
   }
 
@@ -163,16 +166,21 @@ class CodexInputMonitor {
       sessionsFound: this.fs.existsSync(this.sessionsDir),
       trackedFiles: this.files.size,
       pendingCount: this.pending.size,
-      visiblePendingCount: [...this.pending.values()].filter(item => item.notified).length,
+      visiblePendingCount: [...this.pending.values()].filter(item => item.notified && !item.desktopEnded).length,
       lastEventAt: this.lastEventAt,
       lastCollaborationMode: this.lastCollaborationMode,
       lastError: this.lastError,
     };
   }
 
-  scanNow(forceRescan = false) {
+  scanNow(forceRescan = false, stoppedTurn = null) {
     try {
       const now = this.now();
+      // Stop can arrive before the corresponding rollout lines are flushed.
+      const turnId = safeText(stoppedTurn?.turnId, 240);
+      if (turnId && stoppedTurn.sessionId && stoppedTurn.sessionId !== "codex:unknown") {
+        this.stoppedHookTurns.set(JSON.stringify([stoppedTurn.sessionId, turnId]), now + this.recoveryMaxAgeMs);
+      }
       if (forceRescan || now - this.lastRescanAt >= this.rescanIntervalMs) {
         this._discover(now);
         this.lastRescanAt = now;
@@ -245,6 +253,7 @@ class CodexInputMonitor {
             partial: "",
             dropFirstPartial: stat.size > MAX_INITIAL_READ_BYTES,
             sessionId: sessionIdFromFile(fullPath),
+            turnId: "",
             cwd: "",
             collaborationMode: "unknown",
             mtimeMs: stat.mtimeMs,
@@ -266,6 +275,7 @@ class CodexInputMonitor {
     tracked.mtimeMs = stat.mtimeMs;
     if (stat.size < tracked.offset) {
       tracked.offset = 0;
+      tracked.turnId = "";
       tracked.partial = "";
       tracked.dropFirstPartial = false;
     }
@@ -302,8 +312,23 @@ class CodexInputMonitor {
       return;
     }
     if (record?.type === "turn_context" && record.payload && typeof record.payload === "object") {
+      tracked.turnId = safeText(record.payload.turn_id, 240) || tracked.turnId;
       tracked.collaborationMode = normalizeCollaborationMode(record.payload.collaboration_mode);
       this.lastCollaborationMode = tracked.collaborationMode;
+      return;
+    }
+    if (record?.type === "event_msg") {
+      const event = record.payload;
+      if (event?.type === "task_started") tracked.turnId = safeText(event.turn_id, 240);
+      if (event?.type === "task_complete" || event?.type === "turn_aborted") {
+        const endedTurn = safeText(event.turn_id, 240) || tracked.turnId;
+        for (const pending of this.pending.values()) {
+          if (pending.filePath === filePath && (pending.turnId === endedTurn || (!pending.turnId && !tracked.turnId))) {
+            this._endDesktopReminder(pending);
+          }
+        }
+        if (endedTurn === tracked.turnId) tracked.turnId = "";
+      }
       return;
     }
     if (record?.type !== "response_item" || !record.payload || typeof record.payload !== "object") return;
@@ -331,6 +356,7 @@ class CodexInputMonitor {
         answers: {},
         filePath,
         sessionId: tracked.sessionId,
+        turnId: tracked.turnId,
         cwd: tracked.cwd,
         title: questions[0]?.header || "",
         titleKey: questions[0]?.header ? "" : "fallback.codexWaitingChoice",
@@ -389,7 +415,7 @@ class CodexInputMonitor {
   _resolve(pending, now, answers = {}, reason = "answered") {
     this.pending.delete(pending.requestKey);
     // A disabled desktop reminder can still have been delivered to the phone.
-    if (pending.notified || pending.remoteNotified) {
+    if ((pending.notified && !pending.desktopEnded) || pending.remoteNotified) {
       this.lastEventAt = new Date(now).toISOString();
       this.onResolved({ ...pending, answers, reason, answerAvailable: Object.keys(answers).length > 0 });
       this.logger.info("Codex input request resolved", { sessionId: pending.sessionId });
@@ -398,11 +424,14 @@ class CodexInputMonitor {
 
   _announcePending() {
     for (const pending of this.pending.values()) {
+      if (pending.turnId && this.stoppedHookTurns.has(JSON.stringify([pending.sessionId, pending.turnId]))) {
+        this._endDesktopReminder(pending);
+      }
       if (!pending.remoteNotified) {
         try { pending.remoteNotified = !!this.onRemoteRequested({ ...pending }); }
         catch (error) { this.logger.warn("Codex remote input reminder handler failed", { message: error.message }); }
       }
-      if (pending.notified) continue;
+      if (pending.notified || pending.desktopEnded) continue;
       let accepted = false;
       try { accepted = this.onRequested({ ...pending, notified: undefined }) !== false; }
       catch (error) { this.logger.warn("Codex input reminder handler failed", { message: error.message }); }
@@ -417,7 +446,16 @@ class CodexInputMonitor {
     }
   }
 
+  _endDesktopReminder(pending) {
+    if (pending.desktopEnded) return;
+    pending.desktopEnded = true;
+    if (pending.notified) this.onDesktopTurnEnded(pending);
+  }
+
   _expire(now) {
+    for (const [key, expiresAt] of this.stoppedHookTurns) {
+      if (expiresAt <= now) this.stoppedHookTurns.delete(key);
+    }
     for (const pending of this.pending.values()) {
       if (pending.createdAt >= now - this.recoveryMaxAgeMs) continue;
       this._resolve(pending, now, {}, "expired");

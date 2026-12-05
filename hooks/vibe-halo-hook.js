@@ -380,6 +380,7 @@ function buildBody(payload, agentId = "codex") {
     if (payload?.always === true || payload?.allow_always === true) body.always = true;
     body.tool_input_fingerprint = crypto.createHash("sha256").update(stableStringify(input)).digest("hex");
   } else if (event === "Stop") {
+    if (agentId === "codex") body.turn_id = cleanText(payload?.turn_id ?? payload?.turnId, 240);
     body.assistant_last_output = cleanMultilineText(
       payload?.assistant_last_output
         || payload?.last_assistant_message
