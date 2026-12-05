@@ -1,6 +1,6 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-12-05 (Windows 0.7.3)
+Updated: 2026-12-05 (Windows 0.7.3 published)
 Current version: `0.7.3` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
 
@@ -20,6 +20,14 @@ partially answered question, received a Stop through its shipped hook, showed
 the completion notice, and then hid its native window. A delayed completion
 left the next turn's question visible until that turn was interrupted. The
 test used synthetic Codex records and an isolated profile.
+
+The [Windows stable workflow](https://github.com/DaliBerr/Vibe-Halo/actions/runs/47458855916)
+passed the installation and uninstallation checks and published
+[0.7.3](https://github.com/DaliBerr/Vibe-Halo/releases/tag/v0.7.3) as Latest from
+`d3fa3ebe77f268df718111b35b269300ea8ab961`. All six public downloads matched
+their SHA-256 digests. The 103,371,463-byte installer's SHA-512 matched both
+`latest.yml` and the update detected by the installed 0.7.2 updater in an
+isolated profile.
 
 ## 2026-11-30 — Install downloaded Windows updates at sign-in
 
