@@ -69,8 +69,8 @@ IDs and digests before declaring the update available.
 
 The mobile CI validates builds and lint; its unsigned/debug APKs are not the
 public download. Attach the locally verified, original-key-signed
-`Vibe-Halo-Mobile-<version>.apk` to the stable tag's release, clearly labeled as
-an Android preview. Publish its SHA-256 checksum alongside the existing desktop
+`Vibe-Halo-Mobile-<version>.apk` to the stable tag's release. Label Android
+previews explicitly and identify stable APKs as stable. Publish its SHA-256 checksum alongside the existing desktop
 checksums without changing `latest.yml` or the installer blockmap. Keep remaining
 physical-device checks explicit in the release notes.
 

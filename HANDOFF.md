@@ -1,8 +1,33 @@
 # Vibe Halo Project Handoff
 
 Updated: 2026-12-27
-Current version: `0.7.3` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
+Current version: `0.7.3` (Windows); Android companion `0.7.3` (versionCode 13); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
+
+## 2026-12-27 — Android 0.7.3 published
+
+The [stable release](https://github.com/DaliBerr/Vibe-Halo/releases/tag/v0.7.3)
+now includes the original-key Android APK (versionCode 13), android-update.json
+and updated SHA256SUMS.txt. The Windows tag still points to d3fa3eb. The Android
+manifest records [source 76ee1d5](https://github.com/DaliBerr/Vibe-Halo/commit/76ee1d5d85dbe55e23b51016a7c6a7ee51e5d8cd).
+[Mobile CI](https://github.com/DaliBerr/Vibe-Halo/actions/runs/52102340429)
+passed. The local release build used the production Firebase client. All 15
+release unit tests passed. Release lint reported zero errors and 25 warnings.
+Desktop tests passed (305 with one platform skip).
+
+Anonymous release discovery, the downloaded APK signature and all five checksum
+entries were verified. The APK SHA-256 is
+`fb8295cb0bdb8b5d5edb18f74def4c3cde12bd83d887d9eb56893159f1eafb8d`.
+The Windows installer, blockmap, latest.yml, LICENSE and NOTICE.md retained
+their asset IDs and digests. The 0.7.1 assets were unchanged.
+
+An isolated Android 14 emulator ran the public 0.7.1 APK with the onboarding
+completion flag seeded for test access and no paired computer. Devices found
+0.7.3 over the public update feed, downloaded it and opened the Android
+installer. The update preserved the first install timestamp. The new app
+opened, and Devices → Settings reported 0.7.3 as current. The test emulator's
+install permission was reset. Physical devices, retention of a live pairing
+and push delivery after upgrade remain unverified.
 
 ## 2026-12-27 — Android companion navigation and paired computers
 

@@ -77,7 +77,7 @@ HTTPS; never expose the debug Worker or synthetic bridge to a public interface.
 5. Run `npx wrangler d1 migrations apply vibe-halo-relay --remote`, then
    `npx wrangler deploy`. SQLite Durable Objects migration `v1` is included.
    Check `/healthz` and inspect the deployment in Cloudflare before pairing.
-6. The desktop and Android preview default to the deployed relay. No enrollment
+6. The desktop and Android companion default to the deployed relay. No enrollment
    code or operator credentials are entered in the app. For self-hosting, set
    desktop process environment variable `VIBE_HALO_RELAY_ORIGIN` before first
    startup, and use Android's **Use a self-hosted service** option (or build with
