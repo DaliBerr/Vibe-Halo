@@ -65,7 +65,7 @@ class HistoryHeaderTest {
         rule.onAllNodesWithText("标题与类别").assertCountEquals(0)
         val title = rule.onNodeWithTag("history-title").assertIsDisplayed().getUnclippedBoundsInRoot()
         val badge = rule.onNodeWithTag("history-status").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val back = rule.onNodeWithText(if (UiLanguage.mode == "en-US") "← Back" else "← 返回").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val back = rule.onNodeWithContentDescription(if (UiLanguage.mode == "en-US") "Back" else "返回").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue("Back stays above the title", back.bottom <= title.top)
         assertTrue("Status sits below the title", badge.top >= title.bottom)
         assertTrue("Status stays inside the title's left edge", badge.left >= title.left)

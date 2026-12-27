@@ -44,19 +44,18 @@ private fun heading(view: HistoryView) = view.title.ifBlank { tr(historyKind(vie
         val content = view.questions.firstOrNull()?.question ?: view.fields.firstOrNull()?.second ?: view.excerpt
         val preview = remember(content, view.client) { RichContent.plain(RichContent.parse(content, view.client.equals("codex", true))).take(600) }
         if (preview.isNotBlank() && preview != view.title) Text(preview, Modifier.padding(bottom = 8.dp), fontSize = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Text(listOf(tr(historyKind(view.kind)), displayTime(view.time)).filter { it.isNotBlank() }.joinToString(" · "), fontSize = 12.sp)
+        Text(displayTime(view.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-@Composable fun HistoryList(state: CompanionState, onRefresh: () -> Unit, onEvent: (String) -> Unit, onHistory: (HistoryItem) -> Unit) {
-    TextButton(enabled = !state.busy, onClick = onRefresh) { Text(tr("刷新")) }
-    Text(tr("最近同步事件"), fontSize = 20.sp); Text(tr("最近 24 小时 · 已同步到手机"), fontSize = 12.sp, modifier = Modifier.padding(bottom = 16.dp))
+@Composable fun HistoryList(state: CompanionState, onEvent: (String) -> Unit, onHistory: (HistoryItem) -> Unit) {
     val events = state.events.filter { it.summary.optString("state") != "pending" }.sortedByDescending { HistoryPresentation.time(it.detail) }
-    if (events.isEmpty()) Text(tr("暂无历史记录"), Modifier.padding(bottom = 16.dp))
+    if (events.isNotEmpty()) Text(tr("最近 24 小时"), Modifier.padding(bottom = 10.dp), style = MaterialTheme.typography.titleSmall)
     events.forEach { item -> HistorySummaryCard(HistoryPresentation.model(item.detail), state.computers.find { it.key == item.computerKey }?.name ?: tr("电脑")) { onEvent(item.key) } }
-    Text(tr("电脑历史"), fontSize = 20.sp); Text(tr("最多保留 30 天、200 条记录／电脑"), fontSize = 12.sp, modifier = Modifier.padding(bottom = 16.dp))
-    state.computers.filter { it.state == "active" && !it.online }.forEach { Text(it.name + " · " + tr("电脑离线，暂时无法读取历史"), fontSize = 12.sp) }
-    if (state.history.isEmpty()) Text(tr("暂无历史记录"))
+    if (state.history.isNotEmpty()) Text(tr("电脑历史"), Modifier.padding(bottom = 10.dp), style = MaterialTheme.typography.titleSmall)
+    val offline = state.pairedComputers.filter { !it.online && it.permits("history.read") }
+    offline.forEach { Text(it.name + " · " + tr("离线"), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodySmall) }
+    if (events.isEmpty() && state.history.isEmpty()) EmptyListHint(Glyph.History, "暂无历史记录")
     state.history.sortedByDescending { HistoryPresentation.time(it.record) }.forEach { item ->
         HistorySummaryCard(HistoryPresentation.model(item.record), state.computers.find { it.key == item.computerKey }?.name ?: tr("电脑")) { onHistory(item) }
     }
@@ -104,7 +103,7 @@ private fun heading(view: HistoryView) = view.title.ifBlank { tr(historyKind(vie
     val view = HistoryPresentation.model(loaded ?: item?.record ?: event?.detail ?: org.json.JSONObject())
     val pc = state.computers.find { it.key == (item?.computerKey ?: event?.computerKey) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-        TextButton(onClick = onBack) { Text(tr("← 返回")) }
+        ActionIcon(Glyph.Back, "返回", onClick = onBack)
         Text(heading(view), Modifier.fillMaxWidth().testTag("history-title").padding(top = 12.dp), fontSize = 25.sp, lineHeight = 33.sp, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
             if (view.kind != "completion") {

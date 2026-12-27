@@ -87,7 +87,7 @@ metadata. The application scans up to 20 stable releases and skips releases that
 have no Android manifest; GitHub's asset digests, the manifest and the APK must
 agree before an update can be offered and installed.
 
-The Devices page offers explicit check, download and install actions. APKs are
+The settings screen under Devices offers explicit check, download and install actions. APKs are
 bounded to 64 MiB and checked again against their metadata, installed package,
 newer versionCode and current signing certificates before a read-only FileProvider
 URI is passed to Android's installer. The initial source permission and each

@@ -4,6 +4,36 @@ Updated: 2026-12-27
 Current version: `0.7.3` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
 
+## 2026-12-27 — Android companion navigation and paired computers
+
+The Android home screens now use icon navigation with a pending count. Devices
+shows paired computers first. The bell controls alerts per computer and the
+expanded row shows the relay, permissions and a confirmed revoke action.
+The plus icon pairs a computer. The gear opens phone naming, language,
+notifications, startup, notification retention and app updates.
+
+The UI displays active bindings, including offline computers. Local revocation
+and a server-reported revocation remove the row immediately. The repository
+still stores the revoked binding and handles pending cloud retries. Row state
+is keyed by binding so a replacement pairing starts collapsed.
+
+Android 14 emulator checks covered the three tabs, settings, Chinese light
+and enlarged English dark layouts, mute, revoke confirmation, active and
+replacement rows, local revoke followed by a fresh repository load, a relay
+403, setup, history and updates. Of 31 checks, the update UI test initially
+failed because it compared the simulated installed version to the build
+constant. The UI now takes its version from the same manager that checks for
+updates. The test passed on rerun with the original 0.6.6 replacement fixture.
+The isolated emulator held the install permission for the duration of the
+test run because changing it mid-run terminates instrumentation on Android 14.
+
+The debug APK and both sets of 15 JVM tests passed. The release packaging
+check preceded the update label fix. Debug lint reported zero errors and 24
+warnings. Desktop tests passed (305 with one platform skip) and six protocol
+tests passed. The preview uses the debug application ID. No version bump or
+release. Physical-device acceptance, a live pairing cycle and real push
+delivery remain unverified for this change.
+
 ## 2026-12-27 — Optional Android startup after reboot
 
 The Android Devices page has a **Start on boot** switch. The Android boot

@@ -88,10 +88,10 @@ private fun openSettings(context: Context, intent: Intent): Boolean = runCatchin
     val compact = maxHeight < 600.dp || LocalDensity.current.fontScale > 1.5f
     @Composable fun Tip() {
         Surface(color = Color.Black, contentColor = Color.White, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Text(tr(if (step == 2) "上滑并停留，找到 Vibe Halo，长按卡片后点锁形按钮。" else if (xiaomi) "省电策略设为不限制，并允许后台自启动。" else "在应用详情中允许后台运行。"), Modifier.padding(12.dp), fontSize = 13.sp)
+            Text(tr("上滑并停留，找到 Vibe Halo，长按卡片后点锁形按钮。"), Modifier.padding(12.dp), fontSize = 13.sp)
         }
     }
-    val showTip = (step == 2 && lockTip) || step == 3
+    val showTip = step == 2 && lockTip
     Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
         Row { Image(painterResource(R.drawable.halo_brand), null, Modifier.size(32.dp)); Spacer(Modifier.weight(1f)); Text("${step + 1} / 4", fontSize = 14.sp) }
         Text(tr(listOf("连接电脑", "允许系统通知", "后台锁定", "后台省电设置")[step]), fontSize = if (compact) 20.sp else 26.sp, maxLines = if (compact) 1 else 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(vertical = if (compact) 6.dp else 12.dp))
@@ -114,7 +114,6 @@ private fun openSettings(context: Context, intent: Intent): Boolean = runCatchin
                         Text("Vibe Halo", fontSize = 20.sp)
                         Text(tr("长按应用卡片 → 点击锁形按钮"), Modifier.padding(top = 16.dp))
                     }
-                    Text(tr("返回后可直接下一步。系统未提供后台锁定的检测结果。"), fontSize = 13.sp)
                 }
                 3 -> {
                     Text(tr(if (xiaomi) "应用详情 → 省电策略 → 不限制；同时允许后台自启动。" else "在应用的电池设置中允许后台运行，或取消电池优化。"))
@@ -122,7 +121,6 @@ private fun openSettings(context: Context, intent: Intent): Boolean = runCatchin
                     Text(tr(if (checks.batteryExempt) "系统电池优化：已豁免" else "系统电池优化：未豁免"), fontSize = 14.sp)
                     Text(tr(when(checks.backgroundRestricted) { true -> "系统后台限制：已开启"; false -> "系统后台限制：未开启"; null -> "系统后台限制：无法检测" }), fontSize = 14.sp)
                     if (xiaomi) Text(tr("小米省电策略与自启动：未验证"), Modifier.padding(top = 12.dp), fontSize = 14.sp)
-                    Text(tr("返回后自动刷新可检测的状态，无需手动确认。"), Modifier.padding(top = 12.dp), fontSize = 13.sp)
                 }
             }
             if (jumpError) Text(tr("无法打开系统设置，请从系统设置中找到 Vibe Halo。"), Modifier.padding(top = 12.dp))
@@ -146,8 +144,8 @@ private fun openSettings(context: Context, intent: Intent): Boolean = runCatchin
         if (step >= 2 || (step == 0 && connected)) Button(onClick = { next() }, Modifier.fillMaxWidth()) { Text(tr(if (step == 3) if (required) "进入应用" else "完成" else "下一步")) }
         if (step == 0 && !connected && pairingContent == null) Button(enabled = false, onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(tr("下一步")) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(enabled = step > 0, onClick = { go(step - 1, false) }) { Text(tr("上一步")) }
-            if (step > 0) TextButton(onClick = { progress.skip(step); next() }) { Text(tr("稍后设置")) }
+            if (step > 0) ActionIcon(Glyph.Back, "上一步") { go(step - 1, false) }
+            if (step == 1) TextButton(onClick = { progress.skip(step); next() }) { Text(tr("稍后设置")) }
             if (!required && step == 0) TextButton(onClick = onDone) { Text(tr("完成")) }
         }
     }

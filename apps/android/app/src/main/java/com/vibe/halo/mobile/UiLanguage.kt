@@ -8,6 +8,10 @@ import java.util.Locale
 object UiLanguage {
     var mode by mutableStateOf("system")
     private val english = mapOf(
+        "已展开" to "Expanded", "已收起" to "Collapsed",
+        "返回" to "Back", "设置" to "Settings", "语言" to "Language", "撤销连接" to "Revoke connection",
+        "最近 24 小时" to "Last 24 hours", "离线" to "Offline", "局域网" to "Local network", "云端" to "Cloud",
+        "暂无已配对电脑" to "No paired computers", "仅前台同步，未配置推送" to "Foreground sync only. Push is not configured.",
         "开机自启动" to "Start on boot",
         "手机重启并解锁后，在后台恢复云推送。" to "Resume cloud push in the background after your phone restarts and unlocks.",
         "通知自动清理" to "Auto-clear notifications", "分钟" to "minutes",
@@ -82,7 +86,7 @@ object UiLanguage {
         "本机已移除权限。云端撤销将在恢复连接后重试，离线电脑可能尚未确认。" to "Removed on this phone. Cloud revocation will retry when connected; an offline computer may not know yet.",
         "云端已撤销。电脑收到撤销后，局域网权限也会关闭；离线电脑可能尚未确认。" to "Revoked in the cloud. LAN access closes when the computer learns this; offline computers may not know yet.",
         "事件详情" to "Event details",
-        "读取电脑历史" to "Load computer history", "只读记录" to "Read-only record", "台电脑在线" to "computer(s) online", "已连接 · 局域网" to "Connected · Local network", "已连接 · 云端" to "Connected · Cloud",
+        "读取电脑历史" to "Load computer history", "只读记录" to "Read-only record", "已连接 · 局域网" to "Connected · Local network", "已连接 · 云端" to "Connected · Cloud",
         "此刻" to "Now", "历史" to "History", "设备" to "Devices", "刷新" to "Refresh", "连接电脑" to "Connect a computer",
         "掌握此刻。" to "Stay in the loop.", "每一步，都有记录。" to "A record of every step.", "你的工作，随身连接。" to "Your work, within reach.",
         "重要的请求，在这里等你。" to "The requests that matter, waiting here.", "最近 24 小时的状态，清楚可查。" to "Updates from the past 24 hours.", "免账号配对，电脑掌握最终权限。" to "No account. Your computer stays in control.",
@@ -118,6 +122,11 @@ object UiLanguage {
         "通知已允许" to "Notifications allowed", "仍可在应用内查看请求" to "Requests remain available in the app"
     )
     fun resolvedLocale(): String = if (mode == "zh-CN" || mode == "system" && Locale.getDefault().language == "zh") "zh-CN" else "en-US"
+    fun onlineCount(count: Int): String = when {
+        resolvedLocale() == "zh-CN" -> "$count 台电脑在线"
+        count == 1 -> "1 computer online"
+        else -> "$count computers online"
+    }
     fun text(value: String): String = if (resolvedLocale() == "zh-CN") value else english[value] ?: value
 }
 fun tr(value: String): String = UiLanguage.text(value)

@@ -28,6 +28,7 @@ class AppUpdateManager(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mutableState = MutableStateFlow(AppUpdateState())
     val state = mutableState.asStateFlow()
+    val installedVersionName get() = installed.versionName
     val supported get() = installed.packageName == UPDATE_PACKAGE
     private var job: Job? = null
     private var generation = 0

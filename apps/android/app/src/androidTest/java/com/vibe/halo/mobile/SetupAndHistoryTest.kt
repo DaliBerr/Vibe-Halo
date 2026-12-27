@@ -121,7 +121,7 @@ class SetupAndHistoryTest {
         rule.onNodeWithText("下一步").assertIsDisplayed().performClick()
         assertEquals(3, SetupProgress(rule.activity).step)
         rule.onNodeWithText("我已完成").assertDoesNotExist()
-        rule.onNodeWithText("上一步").performClick()
+        rule.onNodeWithContentDescription("上一步").performClick()
         rule.onNodeWithText("3 / 4").assertIsDisplayed()
     }
 
@@ -162,10 +162,10 @@ class SetupAndHistoryTest {
         } }
         rule.onNodeWithText("Open app info").assertIsDisplayed()
         rule.onNodeWithText("Done").assertIsDisplayed()
-        rule.onNodeWithText("Back").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Back").assertIsDisplayed()
         rule.onNodeWithText("Allow background activity or disable optimization in this app's battery settings.").assertIsDisplayed()
         for (label in listOf("Open app info", "Done", "Back")) {
-            val bounds = rule.onNodeWithText(label).fetchSemanticsNode().boundsInRoot
+            val bounds = (if (label == "Back") rule.onNodeWithContentDescription(label) else rule.onNodeWithText(label)).fetchSemanticsNode().boundsInRoot
             assertTrue("$label must stay within the 480px layout: $bounds", bounds.top >= 0 && bounds.bottom <= 480)
         }
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().let { bitmap ->

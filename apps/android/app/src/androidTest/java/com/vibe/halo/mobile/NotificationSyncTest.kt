@@ -120,6 +120,7 @@ class NotificationSyncTest {
             f.status = 403
             assertEquals(NotificationSyncResult.IGNORED, repo.syncNotification(f.target(event)))
             assertEquals("revoked", repo.state.value.computers.single().state)
+            assertTrue(repo.state.value.pairedComputers.isEmpty())
             val count = f.paths.size
             assertEquals(NotificationSyncResult.IGNORED, repo.syncNotification(f.target(event)))
             assertEquals(count, f.paths.size); assertTrue(repo.state.value.events.isEmpty())
@@ -135,6 +136,25 @@ class NotificationSyncTest {
             assertTrue(foreground.getBoolean(repo))
             assertEquals(NotificationSyncResult.IGNORED, repo.syncNotification(f.target(f.event()).copy(pcId = "pc_unknown")))
             assertTrue(f.paths.isEmpty()); repo.close(); assertFalse(foreground.getBoolean(repo))
+        }
+    }
+
+    @Test fun revokingLastComputerHidesItImmediatelyAndAfterReload() = runBlocking {
+        Fixture(context).use { fixture ->
+            val repo = CompanionRepository(context)
+            repo.load(startDiscovery = false)
+            val pc = repo.state.value.pairedComputers.single()
+            assertFalse(pc.online)
+            repo.revoke(pc.key)
+            assertTrue(repo.state.value.pairedComputers.isEmpty())
+            assertTrue(fixture.paths.contains("/v1/bindings/${pc.bindingId}"))
+            repo.close()
+            val restarted = CompanionRepository(context)
+            restarted.load(startDiscovery = false)
+            assertTrue(restarted.state.value.loaded)
+            assertEquals("revoked", restarted.state.value.computers.single().state)
+            assertTrue(restarted.state.value.pairedComputers.isEmpty())
+            restarted.close()
         }
     }
 
@@ -180,6 +200,7 @@ class NotificationSyncTest {
                             .put("purpose", "device-session").put("deviceId", mobile.publicDevice.getString("deviceId"))
                             .put("keyId", mobile.publicDevice.getJSONObject("signKey").getString("kid")).put("expiresAt", System.currentTimeMillis() + 60000).put("challengeId", "synthetic"))
                         path == "/v1/auth/session" -> JSONObject().put("token", "synthetic").put("expiresAt", System.currentTimeMillis() + 120000)
+                        path == "/v1/bindings/$binding" -> JSONObject().put("ok", true)
                         path.startsWith("/v1/pcs/$pcId/events?") -> {
                             val offset = path.substringAfter("offset=").toInt()
                             JSONObject().put("events", JSONArray(events.drop(offset).take(1).map { JSONObject(it.toString()).apply { remove("detail") } }))

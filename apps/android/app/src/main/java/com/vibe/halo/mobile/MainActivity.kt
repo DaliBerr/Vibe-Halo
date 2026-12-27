@@ -1,33 +1,19 @@
 package com.vibe.halo.mobile
 
-import android.Manifest
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
-import com.vibe.halo.mobile.data.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -60,7 +46,22 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable fun HaloTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xffa6d8c3), background = Color(0xff121917), surface = Color(0xff19231f), surfaceVariant = Color(0xff25352d))
-    else lightColorScheme(primary = Color(0xff245d48), background = Color(0xfff5f7f2), surface = Color.White, surfaceVariant = Color(0xffe7eee4))
+    val colors = if (isSystemInDarkTheme()) darkColorScheme(
+        primary = Color(0xff84e0c3), onPrimary = Color(0xff00382c),
+        primaryContainer = Color(0xff164638), onPrimaryContainer = Color(0xffa4f5d9),
+        background = Color(0xff101615), surface = Color(0xff1a2321), surfaceVariant = Color(0xff283431),
+        onSurface = Color(0xffeef6f3), onBackground = Color(0xffeef6f3),
+        onSurfaceVariant = Color(0xffb0c2bc), outlineVariant = Color(0xff34453f),
+        secondaryContainer = Color(0xff304740), onSecondaryContainer = Color(0xffcee9df),
+        surfaceContainerHighest = Color(0xff32403c), surfaceContainer = Color(0xff1e2b27), outline = Color(0xff90a59e)
+    ) else lightColorScheme(
+        primary = Color(0xff00684f), onPrimary = Color.White,
+        primaryContainer = Color(0xffcef4e6), onPrimaryContainer = Color(0xff005740),
+        background = Color(0xfff3f6f5), surface = Color.White, surfaceVariant = Color(0xffe6eeeb),
+        onSurface = Color(0xff14231f), onBackground = Color(0xff14231f),
+        onSurfaceVariant = Color(0xff536660), outlineVariant = Color(0xffdce6e2),
+        secondaryContainer = Color(0xffdbeae5), onSecondaryContainer = Color(0xff1c3b32),
+        surfaceContainerHighest = Color(0xffe6eeeb), surfaceContainer = Color(0xfff0f6f4), outline = Color(0xff70847e)
+    )
     MaterialTheme(colorScheme = colors, content = content)
 }

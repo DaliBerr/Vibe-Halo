@@ -24,14 +24,17 @@ import org.json.JSONObject
     var customRelay by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.pairing?.pairingId) { while (repo.state.value.pairing != null) { delay(3000); repo.pollPairing() } }
     Column(modifier.fillMaxSize().imePadding().padding(if (embedded) 0.dp else 24.dp)) {
-        if (!embedded) { TextButton(onClick = back) { Text(tr("← 返回")) }; Text(tr("连接电脑"), fontSize = 29.sp, fontWeight = FontWeight.SemiBold) }
+        if (!embedded) PageTitle("连接电脑", back)
         val pair = state.pairing
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        Text(tr("在电脑托盘打开「手机伴侣」，生成配对码后填在这里。"), Modifier.padding(vertical = 18.dp), fontSize = 14.sp, lineHeight = 23.sp)
         if (pair == null) {
-            TextButton(onClick = { customRelay = !customRelay }) { Text(tr(if (customRelay) "收起自建服务设置" else "使用自建服务")) }
+            Text(tr("在电脑托盘打开手机伴侣，生成配对码。"), Modifier.padding(vertical = 14.dp), style = MaterialTheme.typography.bodyMedium)
+            OutlinedTextField(code, { code = it.take(100) }, label = { Text(tr("一次性配对码")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            TextButton(onClick = { customRelay = !customRelay }) {
+                Text(tr("使用自建服务"))
+                Icon(if (customRelay) Glyph.Up.image else Glyph.Down.image, null, Modifier.size(18.dp))
+            }
             if (customRelay) OutlinedTextField(origin, { origin = it.take(240) }, label = { Text(tr("中继服务地址")) }, placeholder = { Text("https://relay.example.com") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(16.dp)); OutlinedTextField(code, { code = it.take(100) }, label = { Text(tr("一次性配对码")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         } else {
             HaloCard {
                 Text(pair.name, fontSize = 21.sp); Text(tr("两端指纹"), Modifier.padding(top = 22.dp), fontSize = 12.sp)
@@ -64,7 +67,7 @@ import org.json.JSONObject
         scope.launch { repo.decide(event.key, id, payload, persistent); repo.checkReceipts(); repo.refresh() }
     }
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { TextButton(onClick = back) { Text(tr("← 返回")) }; Spacer(Modifier.weight(1f)); TextButton(enabled = !state.busy, onClick = { scope.launch { repo.refresh(); repo.checkReceipts() } }) { Text(tr("刷新状态")) } }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { ActionIcon(Glyph.Back, "返回", onClick = back); Spacer(Modifier.weight(1f)); ActionIcon(Glyph.Refresh, "刷新状态", !state.busy) { scope.launch { repo.refresh(); repo.checkReceipts() } } }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
             Text(event.summary.optString("agentId").uppercase(), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
             Text(tr(kindName(event.summary.optString("kind"))), Modifier.padding(top = 14.dp, bottom = 20.dp), fontSize = 29.sp, fontWeight = FontWeight.SemiBold)
@@ -77,9 +80,17 @@ import org.json.JSONObject
             } else {
                 Text(tr(if (event.summary.optString("state") == "expired") "事件已过期 · 仅供查看" else "事件已结束 · 仅供查看"), Modifier.padding(vertical = 10.dp), fontSize = 12.sp)
             }
-            HaloCard {
-                Text(event.detail.optString("toolName").ifBlank { tr("事件详情") }, fontWeight = FontWeight.Bold)
-                SelectionContainer { Column { Text(event.detail.optString("description"), Modifier.padding(top = 12.dp), fontSize = 13.sp); Text(event.detail.optString("toolInputText"), Modifier.padding(top = 12.dp), fontSize = 12.sp, fontFamily = FontFamily.Monospace) } }
+            val tool = event.detail.optString("toolName")
+            val description = event.detail.optString("description")
+            val input = event.detail.optString("toolInputText")
+            if (tool.isNotBlank() || description.isNotBlank() || input.isNotBlank()) HaloCard {
+                SelectionContainer {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (tool.isNotBlank()) Text(tool, fontWeight = FontWeight.SemiBold)
+                        if (description.isNotBlank()) Text(description, style = MaterialTheme.typography.bodyMedium)
+                        if (input.isNotBlank()) Text(input, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                    }
+                }
             }
             if (event.summary.optString("state") == "pending" && (event.detail.optBoolean("truncated") || event.detail.optBoolean("redacted"))) Text(tr("详情有省略或脱敏，当前不能从这里授权。"), fontSize = 12.sp)
             for (question in event.detail.getJSONArray("questions").values().map { it as JSONObject }) {
@@ -107,7 +118,7 @@ import org.json.JSONObject
                 Text(tr("这类输入需要回到原客户端回答。"), Modifier.padding(vertical = 20.dp))
                 if (event.summary.optString("state") == "pending" && state.computers.any { it.key == event.computerKey && it.online && it.permits("reminders.dismiss") }) TextButton(enabled = !state.busy, onClick = { scope.launch { repo.dismissReminder(event.key); repo.refresh() } }) { Text(tr("关闭这条提醒")) }
             }
-            if (!active) Text(tr("当前只读：请刷新状态，或回到电脑处理。"), Modifier.padding(vertical = 20.dp), fontSize = 12.sp)
+            if (!active && event.summary.optString("state") == "pending" && event.summary.optString("kind") in listOf("approval", "question")) Text(tr("当前只读：请刷新状态，或回到电脑处理。"), Modifier.padding(vertical = 20.dp), fontSize = 12.sp)
             Spacer(Modifier.height(20.dp))
         }
         Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.background) { Column(Modifier.fillMaxWidth().heightIn(max = 230.dp).verticalScroll(rememberScrollState()).padding(16.dp)) {

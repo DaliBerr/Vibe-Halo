@@ -48,8 +48,8 @@ stdin, not literal command arguments. Retain the key and its password for future
 updates; a new key cannot update an existing installation. No Play upload or
 desktop release tag is required for this locally signed APK.
 
-No Firebase properties means a usable foreground-only test build. The Devices
-page explicitly reports that push is not configured. A local Worker can be used
+No Firebase properties means a usable foreground-only test build. The Settings
+screen explicitly reports that push is not configured. A local Worker can be used
 with `npm run migrate:local` and `npm run dev`; copy `.dev.vars.example` to ignored
 `.dev.vars` and generate fresh local-only keys. Only debug Android builds and the
 explicit desktop synthetic harness accept loopback HTTP. Release builds require
@@ -251,9 +251,15 @@ a genuine Codex answer with that exact one-field shape is also excluded.
 
 ## Connect and use
 
+The monitor icon opens Devices. Tap **+** to pair another computer or the gear
+to open Settings. The bell toggles alerts for one computer. Tap its row to
+review permissions and revoke the connection. Offline computers remain visible.
+Revoked computers disappear immediately, including while cloud sync is pending.
+
 Desktop names initially follow the system hostname. Android reads the system's
 device name, falling back to manufacturer/model. Rename this device in desktop
-Mobile companion or Android Devices; **Use system name** restores automatic naming.
+Mobile companion or **Devices → Settings** on Android. Tap the pencil and choose
+**Use system name** to restore automatic naming.
 Names allow 1–48 Unicode characters and no control characters. Changes persist
 offline and sync when connected. Signed display profiles are separate from
 immutable device identities/grants: renaming never requires another pairing.
@@ -262,7 +268,7 @@ On first Android launch, a full-screen wizard presents one step at a time:
 computer pairing, notifications, recent-app locking, then background battery settings.
 Pairing is required; the remaining steps can be deferred. Navigation stays at the
 bottom, and only the current step's content scrolls when needed.
-Existing paired users skip this gate on upgrade. **Devices → Notifications and
+Existing paired users skip this gate on upgrade. **Devices → Settings → Notifications and
 background** reopens the wizard. Xiaomi/HyperOS guidance includes No restrictions
 and background autostart. The battery button opens this app's system details.
 Recent apps are opened with the system gesture or navigation button; no accessibility
@@ -297,7 +303,7 @@ foreground app falls back to the configured cloud relay. Do not open router port
 or expose the local Hook listener. Android background notifications use FCM even
 on the same Wi-Fi; there is no permanent background socket/approval poller.
 
-On the phone, **Devices → Start on boot** (off by default) restores cloud push
+On the phone, **Devices → Settings → Start on boot** (off by default) restores cloud push
 registration for paired computers after the first unlock following a restart.
 The one-time task waits for a network connection. Notification permission and
 working Google services are required to receive background alerts. If the phone
@@ -395,7 +401,8 @@ shape, not the deployed Worker or physical-phone network behavior.
 
 ### Android in-app updates
 
-The 0.6.6 replacement APK (versionCode 7) adds **Devices → App updates**. Install
+In-app updates were introduced in the 0.6.6 replacement APK (versionCode 7).
+Current builds place them under **Devices → Settings → App updates**. Install
 that original-key APK once; subsequent signed releases can be checked and
 downloaded inside the application. Android still asks for source permission on
 first use and confirms each installation. Pairing and message caches survive a
@@ -407,7 +414,7 @@ currently installed application and signing identity before installation.
 
 ### Device notification acceptance
 
-Android **Devices → Auto-clear notifications** sets how long notification-shade
+Android **Devices → Settings → Auto-clear notifications** sets how long notification-shade
 cards remain visible: 3–30 minutes in one-minute steps, default 10 minutes.
 Changes update existing cards one by one from their original receipt time,
 using a local one-shot worker to respect Android's notification-update rate

@@ -21,7 +21,7 @@ Approve tool calls, answer questions and see when a task finishes — without sw
 - **Answer questions in the island** — clients with an exact answer protocol (Claude Code, ZCode, DeepSeek Harness, Hermes) can be answered without leaving your editor.
 - **Reminders and completion notices** — know when a client is waiting for you or a task is done.
 - **One settings window** — General, Recent events, Mobile companion and each of your clients (with its app icon) in a single sidebar. Choose per client what it may show.
-- **Phone companion (optional)** — paired, encrypted Android notifications, history and explicitly authorized remote decisions. Notifications auto-clear after 10 minutes; choose 3–30 minutes on the phone's Devices page. Continuing the same conversation withdraws its previous completion notifications.
+- **Phone companion (optional)** — paired, encrypted Android notifications, history and explicitly authorized remote decisions. Notifications auto-clear after 10 minutes; choose 3–30 minutes under Devices → Settings on the phone. Continuing the same conversation withdraws its previous completion notifications.
 - English/Chinese UI that follows your system light/dark appearance.
 
 ## Download
