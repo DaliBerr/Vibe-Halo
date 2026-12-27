@@ -1,8 +1,24 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-12-05 (Windows 0.7.3 published)
+Updated: 2026-12-27
 Current version: `0.7.3` (Windows); Android companion `0.7.1` (versionCode 12); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
+
+## 2026-12-27 — Optional Android startup after reboot
+
+The Android Devices page has a **Start on boot** switch. The Android boot
+receiver is disabled by default. When enabled, it schedules one network-aware
+task after the first unlock to restore Firebase token registration for paired
+computers. The task shares the existing token maintenance and retry path.
+Turning off the switch cancels pending boot maintenance. LAN discovery and
+live LAN updates run while the app is open.
+
+Debug and release builds and lint passed, as did 15 Android JVM tests, the
+switch UI test, 305 desktop tests (one platform skip) and six protocol tests.
+On an Android 14 Google APIs emulator with a PIN, the switch enabled the boot
+receiver. After a real reboot and PIN unlock, the boot worker succeeded and
+the app posted a synthetic completion sent through the public relay and FCM
+while the launcher stayed in the foreground. Physical-phone testing is pending.
 
 ## 2026-12-05 — Desktop Codex question reminders follow their turn
 

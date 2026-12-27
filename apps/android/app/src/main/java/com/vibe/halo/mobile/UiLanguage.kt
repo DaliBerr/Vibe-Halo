@@ -8,6 +8,8 @@ import java.util.Locale
 object UiLanguage {
     var mode by mutableStateOf("system")
     private val english = mapOf(
+        "开机自启动" to "Start on boot",
+        "手机重启并解锁后，在后台恢复云推送。" to "Resume cloud push in the background after your phone restarts and unlocks.",
         "通知自动清理" to "Auto-clear notifications", "分钟" to "minutes",
         "3～30 分钟，默认 10 分钟。按收到通知的时间计算，已有通知会逐条更新。" to "3–30 minutes; default 10. Measured from receipt. Existing notifications update one by one.",
         "只清理通知栏；应用内消息和待处理请求仍会保留。" to "Only clears the notification shade. Messages and pending requests stay in the app.",

@@ -297,6 +297,12 @@ foreground app falls back to the configured cloud relay. Do not open router port
 or expose the local Hook listener. Android background notifications use FCM even
 on the same Wi-Fi; there is no permanent background socket/approval poller.
 
+On the phone, **Devices → Start on boot** (off by default) restores cloud push
+registration for paired computers after the first unlock following a restart.
+The one-time task waits for a network connection. Notification permission and
+working Google services are required to receive background alerts. If the phone
+has a separate system autostart setting, allow Vibe Halo there as well.
+
 After displaying an app-managed FCM notification, Android schedules a one-time
 WorkManager fetch for that event's full encrypted detail. It uses the existing
 paired relay and verifies the binding, signature, PC epoch and event revision

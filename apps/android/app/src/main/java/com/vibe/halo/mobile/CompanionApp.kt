@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,11 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vibe.halo.mobile.data.*
+import com.vibe.halo.mobile.notifications.NotificationBootReceiver
 import kotlinx.coroutines.launch
 
 @Composable fun CompanionApp(repo: CompanionRepository, target: Triple<String, String, String>?, consumed: () -> Unit) {
@@ -85,6 +88,7 @@ import kotlinx.coroutines.launch
                         AppUpdateCard()
                         DeviceNameCard(state, repo)
                         NotificationRetentionCard()
+                        NotificationBootCard()
                         Row { for ((label, mode) in listOf("跟随系统" to "system", "中文" to "zh-CN", "English" to "en-US")) TextButton(onClick = {
                             UiLanguage.mode = mode; context.getSharedPreferences("ui-preferences", Context.MODE_PRIVATE).edit().putString("language", mode).apply()
                             com.vibe.halo.mobile.notifications.CompanionNotifications.channels(context); scope.launch { repo.refresh() }
@@ -103,6 +107,28 @@ import kotlinx.coroutines.launch
 @Composable fun HaloCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(modifier.fillMaxWidth().padding(bottom = 16.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) { Column(Modifier.padding(20.dp), content = content) }
 }
+
+@Composable internal fun NotificationBootCard() {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(NotificationBootReceiver.isEnabled(context)) }
+    HaloCard {
+        Row(
+            Modifier.fillMaxWidth().toggleable(enabled, role = Role.Switch, onValueChange = {
+                NotificationBootReceiver.setEnabled(context, it)
+                enabled = it
+            }),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("开机自启动"), fontSize = 20.sp)
+                Text(tr("手机重启并解锁后，在后台恢复云推送。"), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = enabled, onCheckedChange = null)
+        }
+    }
+}
+
 fun kindName(kind: String) = when (kind) { "approval" -> "等待审批"; "question" -> "等待回答"; "input" -> "需要回到电脑处理"; "plan" -> "计划已准备好"; else -> "任务已完成" }
 
 @Composable fun EventCard(item: RemoteEvent, state: CompanionState, onClick: () -> Unit) {

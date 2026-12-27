@@ -544,7 +544,11 @@ class CompanionRepository(private val context: Context) {
             account.store.update { it.put("registeredPushDigest", DeviceCrypto.sha256(token)) }
         }
     }
-    suspend fun syncMaintenance(): Boolean = withContext(Dispatchers.IO) { mutex.withLock {
+    suspend fun syncMaintenance(pushToken: String? = null): Boolean = withContext(Dispatchers.IO) { mutex.withLock {
+        if (pushToken != null) {
+            require(pushToken.length in 20..4096)
+            registry.update { it.put("pushToken", pushToken) }
+        }
         var success = true
         accounts.values.forEach { if (runCatching { maintain(it) }.isFailure) success = false }
         success
