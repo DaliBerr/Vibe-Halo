@@ -1,4 +1,12 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,19H36V24H41V29H36V42H29V35H19V42H12V29H7V24H12ZM18,23L23,28L18,33L16,31L19,28L16,25ZM26,29H33V32H26Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:pathData="M10,12a14,4 0,1 0,28 0a14,4 0,1 0,-28 0" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- A tilted halo, two wings and a scalloped body with transparent eyes. -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.8"
+        android:pathData="M15,9C14,4 32,2 32,6C33,10 16,13 15,9Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M11,21Q5,11 2.5,16Q0.5,20 5,24Q0,26 8,31Z M37,21Q43,11 45.5,16Q47.5,20 43,24Q48,26 40,31Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M11,29C13,18 16,14 24,13C32,12 36,20 37,28L41,37C43,43 36,46 30,42Q24,49 18,42C12,46 5,43 7,37Z M16,23a2.3,2.3 0,0 1,4.6,0v4a2.3,2.3 0,0 1,-4.6,0Z M26,22a2.3,2.3 0,0 1,4.6,0v4a2.3,2.3 0,0 1,-4.6,0Z" />
 </vector>

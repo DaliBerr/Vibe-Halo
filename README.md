@@ -1,6 +1,6 @@
 # Vibe Halo
 
-<p align="center"><img src="docs/assets/vibe-halo-icon-black.png" width="160" alt="Vibe Halo"></p>
+<p align="center"><img src="assets/icons/512x512.png" width="160" alt="Vibe Halo"></p>
 
 <p align="center"><strong>A Dynamic Island for AI coding clients on Windows.</strong><br>
 Approve tool calls, answer questions and see when a task finishes — without switching windows.</p>

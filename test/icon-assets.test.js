@@ -40,13 +40,16 @@ test("icon preparation copies the tracked transparent assets exactly", () => {
   );
 });
 
-test("both READMEs display the black icon variant at the top", () => {
+test("both READMEs display the shared transparent app icon", () => {
   for (const name of ["README.md", "README.zh-CN.md"]) {
     const contents = fs.readFileSync(path.join(root, name), "utf8");
-    assert.match(contents, /<img src="docs\/assets\/vibe-halo-icon-black\.png" width="160"/);
+    assert.match(contents, /<img src="assets\/icons\/512x512\.png" width="160"/);
   }
+});
+
+test("Android launcher and setup share the desktop artwork", () => {
   assert.deepEqual(
-    pngMetadata(path.join(root, "docs", "assets", "vibe-halo-icon-black.png")),
-    { width: 512, height: 512, colorType: 2 },
+    fs.readFileSync(path.join(root, "apps/android/app/src/main/res/drawable/halo_brand.png")),
+    fs.readFileSync(path.join(root, "assets/icons/256x256.png")),
   );
 });

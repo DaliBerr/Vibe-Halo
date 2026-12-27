@@ -1,6 +1,6 @@
 # Vibe Halo
 
-<p align="center"><img src="docs/assets/vibe-halo-icon-black.png" width="160" alt="Vibe Halo"></p>
+<p align="center"><img src="assets/icons/512x512.png" width="160" alt="Vibe Halo"></p>
 
 <p align="center"><strong>Windows 上的 AI 编程客户端灵动岛。</strong><br>
 批准工具调用、回答提问、得知任务完成——都不用切换窗口。</p>

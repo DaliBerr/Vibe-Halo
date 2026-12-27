@@ -1,8 +1,23 @@
 # Vibe Halo Project Handoff
 
-Updated: 2026-12-27
+Updated: 2026-12-28
 Current version: `0.7.3` (Windows); Android companion `0.7.3` (versionCode 13); macOS/Linux no longer published (last preview `0.6.3`).
 Source directory: `C:\Tools\Clawd-island`
+
+## 2026-12-28 — Plush orange angel icon
+
+The desktop launchers, tray, READMEs and Android companion use the selected
+plush orange angel (design 26). Keep the entire 32 px image in the tray.
+The wings reach both edges. Android uses a simplified monochrome silhouette
+for notifications and themed launchers, with separate launcher padding.
+
+On Windows, 306 desktop tests passed and one platform test was skipped.
+The unpacked build passed package verification. The EXE icon and the 16 px
+and 32 px images from the packaged tray module were visually checked.
+Electron returned 1x and 2x representations and the 2x pixels matched the
+source. Android debug assembly and all 15 unit tests passed. AAPT2 showed
+the color and monochrome assets in the APK. Live system tray and phone
+launcher checks remain open. No release or installation was performed.
 
 ## 2026-12-27 — Android 0.7.3 published
 
